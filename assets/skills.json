@@ -94,8 +94,11 @@
       {
         "label": "Claude Code",
         "image": "claude-code.png",
-        "detail": "I use Claude Code to explore a codebase, break down implementation work, and iterate on prototypes. I review the resulting changes against the intended behaviour before integrating them.",
-        "projects": [],
+        "detail": "I used Claude Code in production on Peekablock and Life Origins to build features and speed up iteration in a shared Unity codebase. It helped me trace existing systems, break features into smaller changes, and move from an idea to a testable implementation faster. I reviewed the changes and checked them in Unity before integrating them.",
+        "projects": [
+          "peekablock",
+          "life-origins"
+        ],
         "alsoExperiencedWith": []
       },
       {
