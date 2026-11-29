@@ -1,14 +1,15 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../data/cv.dart';
 import '../data/items.dart';
 import '../data/profile.dart';
 import '../theme.dart';
+import '../widgets/entry_surface.dart';
 import '../widgets/item_avatar.dart';
 import '../widgets/item_grid.dart';
 import '../widgets/pill.dart';
+import '../widgets/project_action.dart';
 import '../widgets/shell.dart';
 import '../widgets/skills_section.dart';
 
@@ -22,6 +23,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final sections = {
     'Skills': GlobalKey(),
+    'Active project': GlobalKey(),
     'Experience': GlobalKey(),
     'Selected work': GlobalKey(),
     'Education': GlobalKey(),
@@ -29,6 +31,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final active = itemsBySlug[activeProjectSlug]!;
     return Shell(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,6 +67,31 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(height: 16),
           const SkillsSection(),
           const SizedBox(height: 44),
+          _SectionTitle('Active project', key: sections['Active project']),
+          const SizedBox(height: 16),
+          EntrySurface(
+            onTap: () => context.push(active.path, extra: 'Active project'),
+            builder: (context, hovered) => ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 18,
+                vertical: 12,
+              ),
+              leading: ItemAvatar(active, size: 48),
+              title: Text(active.title, style: display(23)),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: readingWidth),
+                  child: Text(active.summary, style: bodyCopy),
+                ),
+              ),
+              trailing: Icon(
+                Icons.arrow_forward,
+                color: hovered ? violet : muted,
+              ),
+            ),
+          ),
+          const SizedBox(height: 44),
           _SectionTitle('Experience', key: sections['Experience']),
           const SizedBox(height: 16),
           for (final job in experience)
@@ -75,14 +103,27 @@ class _HomePageState extends State<HomePage> {
                 period: job.period,
                 description: job.summary,
                 projectSlugs: job.projects,
+                originLabel: 'Experience',
               ),
             ),
           const SizedBox(height: 44),
           _SectionTitle('Selected work', key: sections['Selected work']),
+          const SizedBox(height: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: readingWidth),
+            child: const Text(
+              'Project 4X and Museum.exe earned Jury Spotlight recognition at the Gotland Game Conference. For Homeseek, I prototyped early gameplay mechanics.',
+              style: bodyCopy,
+            ),
+          ),
           const SizedBox(height: 16),
           ItemGrid(
-            maxColumns: 2,
-            items: [itemsBySlug['museum-exe']!, itemsBySlug['project-4x']!],
+            originLabel: 'Selected work',
+            items: newestFirst([
+              itemsBySlug['museum-exe']!,
+              itemsBySlug['project-4x']!,
+              itemsBySlug['homeseek']!,
+            ]),
           ),
           const SizedBox(height: 14),
           TextButton.icon(
@@ -101,6 +142,7 @@ class _HomePageState extends State<HomePage> {
                 subtitle: study.degree,
                 period: study.period,
                 description: study.detail,
+                originLabel: 'Education',
                 projectSlugs: study.projects,
               ),
             ),
@@ -167,12 +209,13 @@ class _Introduction extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text(
-                      intro,
-                      style: TextStyle(
-                        color: Color(0xFFF6E8F3),
-                        fontSize: 16,
-                        height: 1.55,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: readingWidth),
+                      child: Text(
+                        intro,
+                        style: bodyCopy.copyWith(
+                          color: const Color(0xFFF6E8F3),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 21),
@@ -180,30 +223,23 @@ class _Introduction extends StatelessWidget {
                       spacing: 10,
                       runSpacing: 8,
                       children: [
-                        FilledButton.icon(
-                          onPressed: () =>
-                              launchUrl(Uri.base.resolve('cv.pdf')),
-                          icon: const Icon(
-                            Icons.file_download_outlined,
-                            size: 19,
-                          ),
-                          label: const Text('Download CV (PDF)'),
+                        ProjectAction(
+                          'Download CV (PDF)',
+                          'cv.pdf',
+                          primary: true,
                           style: FilledButton.styleFrom(
                             backgroundColor: yellow,
                             foregroundColor: plum,
                           ),
                         ),
-                        OutlinedButton.icon(
-                          onPressed: () => launchUrl(Uri.parse(linkedInUrl)),
-                          icon: const Icon(Icons.open_in_new, size: 18),
-                          label: const Text('LinkedIn'),
+                        ProjectAction(
+                          'LinkedIn',
+                          linkedInUrl,
                           style: secondaryButtonStyle,
                         ),
-                        OutlinedButton.icon(
-                          onPressed: () =>
-                              launchUrl(Uri(scheme: 'mailto', path: email)),
-                          icon: const Icon(Icons.mail_outline, size: 18),
-                          label: const Text('Contact'),
+                        ProjectAction(
+                          'Contact',
+                          'mailto:$email',
                           style: secondaryButtonStyle,
                         ),
                       ],
@@ -237,10 +273,12 @@ class _CvEntry extends StatelessWidget {
     required this.period,
     required this.description,
     this.projectSlugs = const [],
+    required this.originLabel,
   });
 
   final String title, subtitle, period, description;
   final List<String> projectSlugs;
+  final String originLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -260,32 +298,41 @@ class _CvEntry extends StatelessWidget {
             spacing: 12,
             runSpacing: 6,
             children: [
-              Text(title, style: display(23)),
+              Text(title, style: display(24)),
               Pill(period),
             ],
           ),
           const SizedBox(height: 5),
           Text(
             subtitle,
-            style: const TextStyle(color: plum, fontWeight: FontWeight.w700),
+            style: const TextStyle(
+              color: plum,
+              fontSize: 17,
+              height: 1.35,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 9),
-          Text(
-            description,
-            style: const TextStyle(color: muted, fontSize: 15, height: 1.5),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: readingWidth),
+            child: Text(description, style: bodyCopy),
           ),
           if (projectSlugs.isNotEmpty) ...[
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               children: [
-                for (final item in projectSlugs.map(
-                  (slug) => itemsBySlug[slug]!,
+                for (final item in newestFirst(
+                  projectSlugs.map((slug) => itemsBySlug[slug]!),
                 ))
                   TextButton.icon(
-                    onPressed: () => context.go(item.path),
+                    onPressed: () =>
+                        context.push(item.path, extra: originLabel),
                     icon: ItemAvatar(item, size: 24),
-                    label: Text(item.title),
+                    label: Text(
+                      item.title,
+                      style: const TextStyle(fontSize: 16),
+                    ),
                   ),
               ],
             ),

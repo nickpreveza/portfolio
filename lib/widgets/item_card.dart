@@ -10,15 +10,22 @@ import 'item_tags.dart';
 import 'pill.dart';
 
 class ItemCard extends StatelessWidget {
-  const ItemCard({super.key, required this.item});
+  const ItemCard({super.key, required this.item, required this.originLabel});
 
   final Item item;
+  final String originLabel;
 
   @override
   Widget build(BuildContext context) {
+    const summarySize = 15.0;
     final avatarOnCover = item.cover == null && item.hasAvatar;
+    final textScale = MediaQuery.textScalerOf(context);
+    final copyHeight =
+        (2 * textScale.scale(22) * 1.2).ceilToDouble() +
+        (2 * textScale.scale(summarySize) * 1.45).ceilToDouble() +
+        12;
     return EntrySurface(
-      onTap: () => context.go(item.path),
+      onTap: () => context.push(item.path, extra: originLabel),
       builder: (context, hovered) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -34,50 +41,77 @@ class ItemCard extends StatelessWidget {
               ),
               if (!avatarOnCover)
                 Positioned(left: 20, bottom: -26, child: ItemAvatar(item)),
+              if (item.badge case final status?
+                  when status == 'In development' || status == 'Coming soon')
+                Positioned(
+                  top: 12,
+                  right: 12,
+                  child: Pill(status, bg: yellow, fg: plum, border: false),
+                ),
             ],
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(20, avatarOnCover ? 18 : 38, 20, 20),
+            padding: const EdgeInsets.fromLTRB(20, 38, 20, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                Row(
                   children: [
-                    Pill(
-                      item.cat.label,
-                      bg: item.cat.color.withAlpha(105),
-                      fg: plum,
-                      border: false,
+                    Flexible(
+                      child: Pill(
+                        item.cat.label,
+                        bg: item.cat.color.withAlpha(105),
+                        fg: plum,
+                        border: false,
+                        singleLine: true,
+                      ),
                     ),
-                    if (item.year.isNotEmpty)
-                      Text(
-                        item.year,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: muted,
+                    if (item.year.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          item.year,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: labelSize,
+                            height: 1.25,
+                            fontWeight: FontWeight.w700,
+                            color: muted,
+                          ),
                         ),
                       ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text(item.title, style: display(22)),
-                const SizedBox(height: 8),
-                Text(
-                  item.summary,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    height: 1.45,
-                    color: muted,
+                SizedBox(
+                  height: copyHeight,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: display(22).copyWith(height: 1.2),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        item.summary,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: summarySize,
+                          height: 1.45,
+                          color: muted,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 14),
-                ItemTags(item.tags.take(4)),
+                ItemTags(item.tags.take(4), reserveTwoLines: true),
               ],
             ),
           ),

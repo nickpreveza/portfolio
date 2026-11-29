@@ -6,30 +6,42 @@ import '../models/item.dart';
 import '../theme.dart';
 import '../widgets/item_avatar.dart';
 import '../widgets/item_tags.dart';
-import '../widgets/link_text.dart';
 import '../widgets/pill.dart';
+import '../widgets/project_action.dart';
 import '../widgets/project_gallery.dart';
 import '../widgets/project_presentation.dart';
 import '../widgets/shell.dart';
 
 class ItemPage extends StatelessWidget {
   final Item item;
-  const ItemPage({super.key, required this.item});
+  final String? originLabel;
+  const ItemPage({super.key, required this.item, this.originLabel});
 
   @override
   Widget build(BuildContext context) {
     final i = item;
     final media = mediaByProject[i.slug] ?? const <ProjectMedia>[];
     final compact = MediaQuery.sizeOf(context).width < 600;
+    final backDestination = context.canPop()
+        ? originLabel
+        : i.cat.plural.toLowerCase();
     return Shell(
       activePath: i.cat.path,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TextButton.icon(
-            onPressed: () => context.go(i.cat.path),
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go(i.cat.path);
+              }
+            },
             icon: const Icon(Icons.arrow_back, size: 18),
-            label: Text('Back to ${i.cat.plural.toLowerCase()}'),
+            label: Text(
+              backDestination == null ? 'Back' : 'Back to $backDestination',
+            ),
           ),
           const SizedBox(height: 12),
           Row(
@@ -39,49 +51,67 @@ class ItemPage extends StatelessWidget {
                 const SizedBox(width: 14),
               ],
               Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(i.title, style: display(compact ? 36 : 48)),
+                child: Wrap(
+                  spacing: 14,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(i.title, style: display(compact ? 36 : 48)),
+                    ),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        Pill(
+                          i.cat.label,
+                          bg: i.cat.color.withAlpha(90),
+                          fg: plum,
+                          border: false,
+                        ),
+                        if (i.year.isNotEmpty) Pill(i.year),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
+          ItemTags(i.tags),
+          const SizedBox(height: 14),
           Wrap(
             spacing: 8,
             runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Pill(
-                i.cat.label,
-                bg: i.cat.color.withAlpha(90),
-                fg: plum,
-                border: false,
+              Text(
+                i.role,
+                style: const TextStyle(
+                  color: plum,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              if (i.year.isNotEmpty) Pill(i.year),
-              Pill(i.role),
               if (i.badge != null)
                 Pill(i.badge!, bg: yellow, fg: plum, border: false),
             ],
           ),
-          const SizedBox(height: 12),
-          ItemTags(i.tags),
           const SizedBox(height: 18),
           ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Text(
-              i.summary,
-              style: const TextStyle(color: muted, fontSize: 18, height: 1.55),
-            ),
+            constraints: const BoxConstraints(maxWidth: readingWidth),
+            child: Text(i.summary, style: bodyCopy),
           ),
           if (i.link != null || i.supportingLinks.isNotEmpty) ...[
             const SizedBox(height: 20),
             Wrap(
-              spacing: 20,
-              runSpacing: 12,
+              spacing: 10,
+              runSpacing: 8,
               children: [
-                if (i.link != null) LinkText(i.linkLabel, i.link!),
+                if (i.link case final link?)
+                  ProjectAction(i.linkLabel, link, primary: true),
                 for (final link in i.supportingLinks.entries)
-                  LinkText(link.key, link.value),
+                  ProjectAction(link.key, link.value),
               ],
             ),
           ],
@@ -110,11 +140,8 @@ class ItemPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 680),
-                    child: Text(
-                      e.value,
-                      style: const TextStyle(fontSize: 18, height: 1.6),
-                    ),
+                    constraints: const BoxConstraints(maxWidth: readingWidth),
+                    child: Text(e.value, style: bodyCopy),
                   ),
                 ],
               ),

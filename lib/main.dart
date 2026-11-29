@@ -1,10 +1,16 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import 'data/profile.dart';
 import 'router.dart';
 import 'theme.dart';
 
-void main() => runApp(const PortfolioApp());
+void main() {
+  // Pushed project pages keep a shareable URL on the web.
+  GoRouter.optionURLReflectsImperativeAPIs = true;
+  runApp(const PortfolioApp());
+}
 
 class PortfolioApp extends StatelessWidget {
   const PortfolioApp({super.key});

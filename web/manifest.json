@@ -1,11 +1,11 @@
 {
-    "name": "Nick A. Spyrakos | Technical Game Designer & Unity Programmer",
+    "name": "Nick A. Spyrakos | Technical Game Designer & Programmer",
     "short_name": "Nick A. Spyrakos",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "Portfolio of Nick A. Spyrakos, technical game designer and Unity programmer. Explore his work in game systems, puzzle design, and procedural generation.",
+    "description": "Portfolio of Nick A. Spyrakos, technical game designer and programmer. Explore his work in game systems, puzzle design, and procedural generation.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -13,9 +13,10 @@ class NotFoundPage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Page not found', style: display(40)),
-        TextButton(
+        TextButton.icon(
           onPressed: () => context.go('/search'),
-          child: const Text(
+          icon: const Icon(Icons.search_rounded, size: 18),
+          label: const Text(
             'Search the portfolio',
             style: TextStyle(color: violet),
           ),

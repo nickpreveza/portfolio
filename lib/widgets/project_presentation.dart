@@ -2,10 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:web/web.dart' as web;
 
 import '../theme.dart';
-import 'link_text.dart';
+import 'project_action.dart';
 
 class ProjectPresentation extends StatelessWidget {
-  const ProjectPresentation({super.key, required this.title, required this.embedUrl});
+  const ProjectPresentation({
+    super.key,
+    required this.title,
+    required this.embedUrl,
+  });
 
   final String title, embedUrl;
 
@@ -20,8 +24,11 @@ class ProjectPresentation extends StatelessWidget {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Semantics(header: true, child: Text('Presentation', style: display(24))),
-            LinkText('Open in Canva', embedUrl.split('?').first),
+            Semantics(
+              header: true,
+              child: Text('Presentation', style: display(24)),
+            ),
+            ProjectAction('Open in Canva', embedUrl.split('?').first),
           ],
         ),
         const SizedBox(height: 14),

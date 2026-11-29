@@ -18,14 +18,7 @@ class CollectionPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ranked = items.where((item) => item.cat == category).indexed.toList()
-      ..sort((a, b) {
-        final byDate = b.$2.chronologicalOrder.compareTo(
-          a.$2.chronologicalOrder,
-        );
-        return byDate == 0 ? a.$1.compareTo(b.$1) : byDate;
-      });
-    final collection = ranked.map((entry) => entry.$2);
+    final collection = chronologicalItems.where((item) => item.cat == category);
     final description = switch (category) {
       Cat.game => 'Studio titles, university projects, and independent games.',
       Cat.jam => 'Games made with a team under a short deadline.',
@@ -52,7 +45,7 @@ class CollectionPage extends StatelessWidget {
           if (category == Cat.game ||
               category == Cat.jam ||
               category == Cat.art)
-            ItemGrid(items: collection)
+            ItemGrid(items: collection, originLabel: category.plural)
           else
             for (final item in collection)
               Padding(
@@ -72,11 +65,19 @@ class _CollectionEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => EntrySurface(
-    onTap: () => context.go(item.path),
+    onTap: () => context.push(item.path, extra: item.cat.plural),
     builder: (context, hovered) => ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       leading: ItemAvatar(item, size: 44),
-      title: Text(item.title, style: display(23)),
+      title: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(item.title, style: display(23)),
+          if (item.year.isNotEmpty) Pill(item.year),
+        ],
+      ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -335,6 +335,7 @@ const items = [
     year: '2026',
     summary: 'My portfolio, built in Flutter and hosted on GitHub Pages.',
     role: 'Designer and developer',
+    badge: 'In development',
     link: 'https://github.com/nickpreveza/portfolio',
     linkLabel: 'View source on GitHub',
     tags: ['Flutter', 'Dart', 'GitHub Pages'],
@@ -348,6 +349,8 @@ const items = [
     slug: 'greek-game-dev-index',
     title: 'Greek Game Dev Index',
     cat: Cat.side,
+    year: 'May 2026',
+    sortDate: 202605,
     summary:
         'A directory and job board for the Greek game development community.',
     role: 'Side project',
@@ -364,7 +367,7 @@ const items = [
     slug: 'botilia-sto-pelago-menu',
     title: 'Botilia Sto Pelago Art Cafe Menu',
     cat: Cat.side,
-    year: '2024',
+    year: '2025',
     cover: 'assets/media/botilia-sto-pelago-menu-cover.webp',
     summary: 'An illustrated menu for the Botilia Sto Pelago Art Cafe.',
     role: 'Menu and layout design',
@@ -372,16 +375,19 @@ const items = [
     linkLabel: 'Open the full menu (PDF)',
     tags: ['Menu design', 'Editorial design', 'Print layout'],
     sections: {
-      'Overview': 'A 2024 menu design for Botilia Sto Pelago Art Cafe. The layout pairs illustrations with clear category headings and aligned prices so guests can scan each spread quickly.',
+      'Overview': 'A 2025 menu design for Botilia Sto Pelago Art Cafe. The layout pairs illustrations with clear category headings and aligned prices so guests can scan each spread quickly.',
     },
   ),
   Item(
     slug: 'orderedup',
     title: 'OrderedUp Concept PDA App',
     cat: Cat.side,
+    year: 'Nov 2026',
+    sortDate: 202611,
     avatar: 'assets/avatars/orderedup.webp',
     summary: 'A local-first hospitality app concept for table service, bar orders, recipe costing, and inventory.',
     role: 'Hospitality app concept',
+    badge: 'In development',
     tags: [
       'Hospitality',
       'Mobile ordering',
@@ -411,6 +417,20 @@ const items = [
           'Local-first LAN sync. Phones and tablets sync over Wi-Fi through encrypted WebSockets (WSS with TLS), so service can continue during an internet outage while the local network is available.\n\n'
           'Cloud backups. The app compresses backups automatically and stores them in Firebase so data can be restored after a device failure.',
       'Interactive demo': 'A built-in demo comes with a realistic sample menu and a 20-order limit, so prospective customers can try the main workflow in about two minutes.',
+    },
+  ),
+  Item(
+    slug: 'treasure-guides',
+    title: 'Treasure Guides',
+    cat: Cat.side,
+    summary: 'A planned treasure hunt and multilingual QR menu platform for coastal destinations in Greece, starting on the Ionian coast.',
+    role: 'Product concept',
+    badge: 'Coming soon',
+    tags: ['Tourism', 'Gamification', 'QR menus', 'Flutter', 'OrderedUp'],
+    sections: {
+      'For visitors': 'Explore nearby venues, check in at Treasure Spots, and collect stamps. Check-ins can reveal clues or unlock venue perks, with a treasure-chest animation to mark each discovery.',
+      'For venues': 'A single QR code opens a customizable, multilingual menu in the mobile browser. Visitors who want to join the hunt can continue in the Flutter app through the same link. The initial product focuses on discovery and menu browsing, with ordering and fiscal receipts outside its scope.',
+      'How it connects to OrderedUp': 'The planned workflow lets venues edit menus offline in Flutter with SQLite and Drift, then publish static menu snapshots to Cloudflare for fast loading. Treasure Guides and OrderedUp share a catalogue format so venues can later add table, server, and bar workflows without re-entering their menus.',
     },
   ),
   Item(
@@ -454,15 +474,26 @@ const items = [
     cover: 'assets/media/game-dev-workshop-cover.webp',
     title: 'Game Dev Workshop',
     cat: Cat.workshop,
-    summary: 'A game development workshop currently in the works.',
+    summary: 'A beginner-friendly Godot workshop where students build a 2D game and publish it on itch.io.',
     role: 'Workshop development',
     badge: 'In development',
-    tags: ['Game development'],
+    tags: ['Godot', 'GDScript', 'Game design', 'Pixel art', 'Teaching'],
     sections: {
-      'My role': 'I’m currently developing the Game Dev Workshop and working on its visual identity.',
-      'Design focus': 'An open question is how much game development to introduce at once. The aim is to keep the first steps approachable and give participants room to experiment as they build confidence.',
+      'Overview': 'I’m developing an 8–10 week course for late teens and young adults with no prior game development or programming experience. Students meet for two hours each week and spend another one to two hours on homework. They take a small, original 2D game from first idea to a public itch.io playtest showcase.',
+      'Teaching approach': 'Students use the Mechanics, Dynamics and Aesthetics (MDA) framework to think about how rules shape the experience. They test the core loop with placeholder shapes before making art. Short explanations lead into timed coding and design exercises, with slides, cheat sheets and take-home tasks to reinforce what they learn. A player, hazard, enemy and collectible give each project a practical starting scope.',
+      'Curriculum': 'The course starts with core loops, a one-page design document and grayboxing. Students then turn pseudocode into a playable prototype in Godot 4 and GDScript, using 2D scenes, camera follow, signals and a shared GameManager for score, lives and respawns. They create tilesets and animations in LibreSprite, prepare audio in Audacity, and add menus, a HUD and game-feel polish. Twine is available for optional branching dialogue. The final sessions cover exporting, publishing on itch.io and gathering feedback at the showcase.',
     },
   ),
 ];
 
 final itemsBySlug = {for (final item in items) item.slug: item};
+final chronologicalItems = newestFirst(items);
+
+Iterable<Item> newestFirst(Iterable<Item> entries) {
+  final ranked = entries.indexed.toList()
+    ..sort((a, b) {
+      final byDate = b.$2.chronologicalOrder.compareTo(a.$2.chronologicalOrder);
+      return byDate == 0 ? a.$1.compareTo(b.$1) : byDate;
+    });
+  return ranked.map((entry) => entry.$2);
+}

@@ -6,6 +6,21 @@ import '../theme.dart';
 import '../widgets/item_grid.dart';
 import '../widgets/shell.dart';
 
+final _spaces = RegExp(r'\s+');
+final _searchIndex = [
+  for (final item in chronologicalItems)
+    (
+      item: item,
+      text: [
+        item.title,
+        item.summary,
+        item.role,
+        item.cat.label,
+        ...item.tags,
+      ].join(' ').toLowerCase(),
+    ),
+];
+
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key});
 
@@ -25,20 +40,21 @@ class _SearchPageState extends State<SearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    final terms = _query.text.trim().toLowerCase().split(RegExp(r'\s+'));
-    final matches = items.where((item) {
-      final text = [
-        item.title,
-        item.summary,
-        item.role,
-        item.cat.label,
-        ...item.tags,
-      ].join(' ').toLowerCase();
-      return (_category == null || item.cat == _category) &&
-          terms.every(text.contains);
-    }).toList();
+    final terms = _query.text.trim().toLowerCase().split(_spaces);
+    final matches = [
+      for (final entry in _searchIndex)
+        if ((_category == null || entry.item.cat == _category) &&
+            terms.every(entry.text.contains))
+          entry.item,
+    ];
 
     return Shell(
+      buildSlivers: (width) => [
+        if (matches.isNotEmpty) ...[
+          const SliverToBoxAdapter(child: SizedBox(height: 12)),
+          SliverItemGrid(items: matches, originLabel: 'Search', width: width),
+        ],
+      ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -108,10 +124,6 @@ class _SearchPageState extends State<SearchPage> {
               style: const TextStyle(color: muted),
             ),
           ),
-          if (matches.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            ItemGrid(items: matches),
-          ],
         ],
       ),
     );
