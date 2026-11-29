@@ -14,7 +14,6 @@
       "UX",
       "Unity"
     ],
-    "badge": "Jury Spotlight · GGC 2024",
     "avatar": "assets/avatars/museum-exe.webp",
     "cover": "assets/media/museum-exe-cover.webp",
     "link": "https://nickpreveza.itch.io/museum",
@@ -44,7 +43,9 @@
         "file": "museum-exe-3",
         "caption": "The museum courtyard"
       }
-    ]
+    ],
+    "status": "released",
+    "note": "Jury Spotlight · GGC 2024"
   },
   {
     "slug": "project-4x",
@@ -60,7 +61,6 @@
       "AI",
       "Cross-platform UX"
     ],
-    "badge": "Jury Spotlight · GGC 2023",
     "avatar": "assets/avatars/project-4x.webp",
     "cover": "assets/media/project-4x-cover.webp",
     "link": "https://nickpreveza.itch.io/project-4x",
@@ -89,7 +89,9 @@
         "file": "project-4x-3",
         "caption": "The research interface"
       }
-    ]
+    ],
+    "status": "released",
+    "note": "Jury Spotlight · GGC 2023"
   },
   {
     "slug": "project-geco",
@@ -114,7 +116,8 @@
       "Takeaway": "For an educational simulation, the mechanics should carry part of the explanation. The design challenge is deciding which relationships the audience needs to see and which technical details can stay in the background.",
       "Outcome": "Delivered ahead of schedule to educate local rural communities."
     },
-    "gallery": []
+    "gallery": [],
+    "status": "completed"
   },
   {
     "slug": "life-origins",
@@ -153,7 +156,8 @@
         "file": "life-origins-3",
         "caption": "A team expedition through the forest"
       }
-    ]
+    ],
+    "status": "comingSoon"
   },
   {
     "slug": "peekablock",
@@ -193,7 +197,7 @@
         "file": "peekablock-3"
       }
     ],
-    "badge": "Released"
+    "status": "released"
   },
   {
     "slug": "homeseek",
@@ -231,12 +235,13 @@
         "file": "homeseek-3",
         "caption": "The settlement at night"
       }
-    ]
+    ],
+    "status": "released"
   },
   {
     "slug": "project-rogue",
     "title": "Project Rogue",
-    "category": "game",
+    "category": "jam",
     "year": "2018",
     "role": "Student project",
     "summary": "An early local co-op roguelike prototype built around third-person combat.",
@@ -269,12 +274,13 @@
         "file": "project-rogue-3",
         "caption": "The pause and ability interfaces"
       }
-    ]
+    ],
+    "status": "prototype"
   },
   {
     "slug": "project-link",
     "title": "Project Link",
-    "category": "game",
+    "category": "jam",
     "year": "2018",
     "role": "Designer and developer",
     "summary": "Four arcade microgames built around a shared visual style.",
@@ -311,12 +317,13 @@
         "file": "project-link-4",
         "caption": "The rhythm microgame"
       }
-    ]
+    ],
+    "status": "prototype"
   },
   {
     "slug": "project-dark",
     "title": "Project Dark",
-    "category": "game",
+    "category": "jam",
     "year": "2019",
     "role": "Thesis project",
     "summary": "A Games Programming thesis prototype about game development and dark patterns in production.",
@@ -325,7 +332,6 @@
       "Game production",
       "Dark patterns"
     ],
-    "badge": "Unplayable prototype",
     "avatar": "assets/avatars/project-dark.webp",
     "cover": "assets/media/project-dark-cover.webp",
     "link": "https://saeathensgames.itch.io/project-dark",
@@ -349,7 +355,9 @@
         "file": "project-dark-3",
         "caption": "The community and media feeds"
       }
-    ]
+    ],
+    "status": "prototype",
+    "note": "Unplayable build"
   },
   {
     "slug": "coda",
@@ -390,7 +398,8 @@
         "file": "coda-3",
         "caption": "A second geometric sigil from the game artwork"
       }
-    ]
+    ],
+    "status": "released"
   },
   {
     "slug": "dog-days",
@@ -432,12 +441,13 @@
         "caption": "Dog Days combat clip",
         "hasVideo": true
       }
-    ]
+    ],
+    "status": "released"
   },
   {
     "slug": "undelivered",
     "title": "Undelivered",
-    "category": "game",
+    "category": "jam",
     "year": "2023",
     "role": "Level design course project",
     "summary": "A first-person zombie game prototype focused on level design and environmental storytelling.",
@@ -470,7 +480,8 @@
         "file": "undelivered-3",
         "caption": "An illustration found in the level"
       }
-    ]
+    ],
+    "status": "prototype"
   },
   {
     "slug": "self",
@@ -506,7 +517,8 @@
         "file": "self-2",
         "caption": "A landscape with towering trees and debris"
       }
-    ]
+    ],
+    "status": "released"
   },
   {
     "slug": "project-lighthouse",
@@ -541,12 +553,13 @@
         "file": "project-lighthouse-2",
         "caption": "The moon over a rocky shoreline"
       }
-    ]
+    ],
+    "status": "released"
   },
   {
     "slug": "project-hexagon",
     "title": "Project Hexagon",
-    "category": "game",
+    "category": "jam",
     "year": "2017",
     "role": "Student project",
     "summary": "My first game, a recreation of Super Hexagon made as a learning exercise.",
@@ -560,7 +573,8 @@
       "My role": "I made the prototype as my first game project, using Super Hexagon as a reference for a small arcade loop.",
       "Takeaway": "Working from a compact reference gave me a manageable first scope and a clear example of how timing and readable feedback shape an arcade game."
     },
-    "gallery": []
+    "gallery": [],
+    "status": "prototype"
   },
   {
     "slug": "pixel-art",
@@ -594,7 +608,6 @@
       "Dart",
       "GitHub Pages"
     ],
-    "badge": "In development",
     "link": "https://github.com/nickpreveza/portfolio",
     "linkLabel": "View source on GitHub",
     "supportingLinks": {},
@@ -614,7 +627,8 @@
       }
     ],
     "avatar": "assets/avatars/portfolio-site-avatar-01112ae5ed383670.webp",
-    "cover": "assets/media/portfolio-site-cover-23b7869d499ab1e5.webp"
+    "cover": "assets/media/portfolio-site-cover-23b7869d499ab1e5.webp",
+    "status": "inDevelopment"
   },
   {
     "slug": "greek-game-dev-index",
@@ -646,7 +660,8 @@
         "file": "greek-game-dev-index-2",
         "caption": "Profiles in the directory grid"
       }
-    ]
+    ],
+    "status": "released"
   },
   {
     "slug": "botilia-sto-pelago-menu",
@@ -676,7 +691,8 @@
         "file": "botilia-sto-pelago-menu-2",
         "caption": "Spirits menu spread"
       }
-    ]
+    ],
+    "status": "completed"
   },
   {
     "slug": "orderedup",
@@ -693,7 +709,6 @@
       "Recipe costing",
       "Local-first"
     ],
-    "badge": "In development",
     "avatar": "assets/avatars/orderedup.webp",
     "supportingLinks": {},
     "sections": {
@@ -705,7 +720,8 @@
       "Local sync and backups": "Local-first LAN sync. Phones and tablets sync over Wi-Fi through encrypted WebSockets (WSS with TLS), so service can continue during an internet outage while the local network is available.\n\nCloud backups. The app compresses backups automatically and stores them in Firebase so data can be restored after a device failure.",
       "Interactive demo": "A built-in demo comes with a realistic sample menu and a 20-order limit, so prospective customers can try the main workflow in about two minutes."
     },
-    "gallery": []
+    "gallery": [],
+    "status": "inDevelopment"
   },
   {
     "slug": "treasure-guides",
@@ -721,14 +737,14 @@
       "Flutter",
       "OrderedUp"
     ],
-    "badge": "Coming soon",
     "supportingLinks": {},
     "sections": {
       "For visitors": "Explore nearby venues, check in at Treasure Spots, and collect stamps. Check-ins can reveal clues or unlock venue perks, with a treasure-chest animation to mark each discovery.",
       "For venues": "A single QR code opens a customizable, multilingual menu in the mobile browser. Visitors who want to join the hunt can continue in the Flutter app through the same link. The initial product focuses on discovery and menu browsing, with ordering and fiscal receipts outside its scope.",
       "How it connects to OrderedUp": "The planned workflow lets venues edit menus offline in Flutter with SQLite and Drift, then publish static menu snapshots to Cloudflare for fast loading. Treasure Guides and OrderedUp share a catalogue format so venues can later add table, server, and bar workflows without re-entering their menus."
     },
-    "gallery": []
+    "gallery": [],
+    "status": "comingSoon"
   },
   {
     "slug": "newfoundland",
@@ -760,7 +776,8 @@
         "file": "newfoundland-2",
         "caption": "Fishing boats and storm tokens on the hex board"
       }
-    ]
+    ],
+    "status": "prototype"
   },
   {
     "slug": "guten-code",
@@ -780,7 +797,8 @@
       "My role": "I co-founded and ran the workshop and taught fundamental programming skills to students who were new to coding.",
       "Teaching takeaway": "For a beginner, it helps to connect a programming concept to something they can change and observe immediately. That gives them a concrete way to check their understanding."
     },
-    "gallery": []
+    "gallery": [],
+    "status": "completed"
   },
   {
     "slug": "game-dev-workshop",
@@ -797,7 +815,6 @@
       "Pixel art",
       "Teaching"
     ],
-    "badge": "Starting 2027",
     "avatar": "assets/avatars/game-dev-workshop.webp",
     "cover": "assets/media/game-dev-workshop-cover-aeadc9d69045e082.webp",
     "supportingLinks": {},
@@ -807,7 +824,9 @@
       "Curriculum": "The course starts with core loops, a one-page design document and grayboxing. Students then turn pseudocode into a playable prototype in Godot 4 and GDScript, using 2D scenes, camera follow, signals and a shared GameManager for score, lives and respawns. They create tilesets and animations in LibreSprite, prepare audio in Audacity, and add menus, a HUD and game-feel polish. Twine is available for optional branching dialogue. The final sessions cover exporting, publishing on itch.io and gathering feedback at the showcase."
     },
     "gallery": [],
-    "presentationUrl": "https://www.canva.com/design/DAHWqfof7dY/GVhKi69xJXpxDGooBbUuOA/view?embed"
+    "presentationUrl": "https://www.canva.com/design/DAHWqfof7dY/GVhKi69xJXpxDGooBbUuOA/view?embed",
+    "status": "comingSoon",
+    "note": "Starting 2027"
   },
   {
     "title": "Digital Drawing",

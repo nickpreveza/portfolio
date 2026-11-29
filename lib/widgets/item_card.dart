@@ -8,6 +8,7 @@ import 'entry_surface.dart';
 import 'item_avatar.dart';
 import 'item_tags.dart';
 import 'pill.dart';
+import 'project_status_badge.dart';
 
 class ItemCard extends StatelessWidget {
   const ItemCard({super.key, required this.item, required this.originLabel});
@@ -41,12 +42,15 @@ class ItemCard extends StatelessWidget {
               ),
               if (!avatarOnCover)
                 Positioned(left: 20, bottom: -26, child: ItemAvatar(item)),
-              if (item.badge case final status?
-                  when status == 'In development' || status == 'Coming soon')
+              if (item.status case final status?)
                 Positioned(
                   top: 12,
                   right: 12,
-                  child: Pill(status, bg: yellow, fg: plum, border: false),
+                  left: 12,
+                  child: Align(
+                    alignment: Alignment.topRight,
+                    child: ProjectStatusBadge(status),
+                  ),
                 ),
             ],
           ),

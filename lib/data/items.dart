@@ -27,7 +27,11 @@ Future<void> loadProjects() async {
         role: entry['role'] as String,
         summary: entry['summary'] as String,
         tags: (entry['tags'] as List).cast<String>(),
-        badge: entry['badge'] as String?,
+        status: switch (entry['status']) {
+          final String value => ProjectStatus.values.byName(value),
+          _ => null,
+        },
+        note: entry['note'] as String?,
         avatar: entry['avatar'] as String?,
         avatarIcon: entry['avatarIcon'] == 'hexagon'
             ? Icons.hexagon_outlined

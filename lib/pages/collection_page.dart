@@ -9,6 +9,7 @@ import '../widgets/item_avatar.dart';
 import '../widgets/item_grid.dart';
 import '../widgets/item_tags.dart';
 import '../widgets/pill.dart';
+import '../widgets/project_status_badge.dart';
 import '../widgets/shell.dart';
 
 class CollectionPage extends StatelessWidget {
@@ -21,7 +22,8 @@ class CollectionPage extends StatelessWidget {
     final collection = chronologicalItems.where((item) => item.cat == category);
     final description = switch (category) {
       Cat.game => 'Studio titles, university projects, and independent games.',
-      Cat.jam => 'Games made with a team under a short deadline.',
+      Cat.jam =>
+        'Game jam entries, early experiments, and gameplay prototypes.',
       Cat.art => 'Pixel art sketches and visual studies.',
       Cat.side =>
         'Web tools and independent projects outside game development.',
@@ -34,7 +36,7 @@ class CollectionPage extends StatelessWidget {
         children: [
           Semantics(
             header: true,
-            child: Text(category.plural, style: display(48)),
+            child: Text(category.collectionTitle, style: display(48)),
           ),
           const SizedBox(height: 10),
           Text(
@@ -83,9 +85,16 @@ class _CollectionEntry extends StatelessWidget {
         children: [
           const SizedBox(height: 6),
           Text(item.summary, style: const TextStyle(color: muted, height: 1.4)),
-          if (item.badge case final badge?) ...[
+          if (item.status != null || item.note != null) ...[
             const SizedBox(height: 8),
-            Pill(badge, bg: yellow, fg: plum, border: false),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                if (item.status case final status?) ProjectStatusBadge(status),
+                if (item.note case final note?) Pill(note),
+              ],
+            ),
           ],
           const SizedBox(height: 9),
           ItemTags(item.tags),

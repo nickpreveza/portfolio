@@ -10,6 +10,7 @@ import '../widgets/item_tags.dart';
 import '../widgets/pill.dart';
 import '../widgets/project_action.dart';
 import '../widgets/project_gallery.dart';
+import '../widgets/project_status_badge.dart';
 import '../widgets/project_presentation.dart';
 import '../widgets/shell.dart';
 
@@ -94,8 +95,8 @@ class ItemPage extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              if (i.badge != null)
-                Pill(i.badge!, bg: yellow, fg: plum, border: false),
+              if (i.status case final status?) ProjectStatusBadge(status),
+              if (i.note case final note?) Pill(note),
             ],
           ),
           const SizedBox(height: 18),

@@ -16,6 +16,8 @@ final _searchIndex = [
         item.summary,
         item.role,
         item.cat.label,
+        if (item.status case final status?) status.label,
+        ?item.note,
         ...item.tags,
       ].join(' ').toLowerCase(),
     ),

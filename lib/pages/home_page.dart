@@ -10,6 +10,7 @@ import '../widgets/item_avatar.dart';
 import '../widgets/item_grid.dart';
 import '../widgets/pill.dart';
 import '../widgets/project_action.dart';
+import '../widgets/project_status_badge.dart';
 import '../widgets/shell.dart';
 import '../widgets/skills_section.dart';
 
@@ -22,7 +23,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final sections = {
-    'Skills': GlobalKey(),
+    if (skillGroups.isNotEmpty) 'Skills': GlobalKey(),
     'Active project': GlobalKey(),
     'Experience': GlobalKey(),
     'Selected work': GlobalKey(),
@@ -63,10 +64,12 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
           const SizedBox(height: 34),
-          _SectionTitle('Skills', key: sections['Skills']),
-          const SizedBox(height: 16),
-          const SkillsSection(),
-          const SizedBox(height: 44),
+          if (skillGroups.isNotEmpty) ...[
+            _SectionTitle('Skills', key: sections['Skills']),
+            const SizedBox(height: 16),
+            const SkillsSection(),
+            const SizedBox(height: 44),
+          ],
           _SectionTitle('Active project', key: sections['Active project']),
           const SizedBox(height: 16),
           EntrySurface(
@@ -80,9 +83,25 @@ class _HomePageState extends State<HomePage> {
               title: Text(active.title, style: display(23)),
               subtitle: Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: readingWidth),
-                  child: Text(active.summary, style: bodyCopy),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 8,
+                  children: [
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: readingWidth),
+                      child: Text(active.summary, style: bodyCopy),
+                    ),
+                    if (active.status != null || active.note != null)
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          if (active.status case final status?)
+                            ProjectStatusBadge(status),
+                          if (active.note case final note?) Pill(note),
+                        ],
+                      ),
+                  ],
                 ),
               ),
               trailing: Icon(

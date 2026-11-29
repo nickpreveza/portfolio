@@ -2,6 +2,19 @@ import 'package:material_ui/material_ui.dart';
 
 enum Cat { game, jam, art, side, workshop }
 
+enum ProjectStatus {
+  released('Released'),
+  cancelled('Cancelled'),
+  prototype('Prototype'),
+  inDevelopment('In Development'),
+  comingSoon('Coming Soon'),
+  completed('Completed');
+
+  const ProjectStatus(this.label);
+
+  final String label;
+}
+
 extension CatX on Cat {
   String get path => switch (this) {
     Cat.game => '/games',
@@ -13,7 +26,7 @@ extension CatX on Cat {
 
   String get label => const {
     Cat.game: 'Game',
-    Cat.jam: 'Game jam',
+    Cat.jam: 'Game jam / prototype',
     Cat.art: 'Art',
     Cat.side: 'Side project',
     Cat.workshop: 'Workshop',
@@ -25,6 +38,8 @@ extension CatX on Cat {
     Cat.side: 'Side projects',
     Cat.workshop: 'Workshops',
   }[this]!;
+  String get collectionTitle =>
+      this == Cat.jam ? 'Game Jams & Prototypes' : plural;
   Color get color => const {
     Cat.game: Color(0xFFF4A77C),
     Cat.jam: Color(0xFFA7C8A6),
@@ -46,7 +61,8 @@ class Item {
   final Cat cat;
   final List<String> tags;
   final Map<String, String> sections;
-  final String? badge, link, cover, avatar;
+  final ProjectStatus? status;
+  final String? note, link, cover, avatar;
   final String? presentationUrl;
   final IconData? avatarIcon;
   final Color? avatarBackground;
@@ -66,7 +82,8 @@ class Item {
     this.year = '',
     this.sortDate,
     this.tags = const [],
-    this.badge,
+    this.status,
+    this.note,
     this.link,
     this.cover,
     this.avatar,

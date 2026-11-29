@@ -22,8 +22,10 @@ EDITOR = Path(__file__).resolve().parent
 ROOT = EDITOR.parents[1]
 CATALOG = ROOT / "assets/projects.json"
 CATEGORIES = ("game", "jam", "art", "side", "workshop")
+STATUSES = ("released", "cancelled", "prototype", "inDevelopment", "comingSoon", "completed")
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-ASSET = re.compile(r"assets/(?:avatars|media)/[a-z0-9-]+\.(?:webp|png|jpg|jpeg)")
+ASSET = re.compile(r"assets/(?:avatars|media|skills)/[a-z0-9-]+\.(?:webp|png|jpg|jpeg)")
+SKILL_ICON = re.compile(r"[a-z0-9-]+\.(?:png|webp)")
 STILL = re.compile(r"[a-z0-9-]+")
 MAX_REQUEST = 48 * 1024 * 1024
 MAX_IMAGE = 12 * 1024 * 1024
@@ -90,7 +92,7 @@ def convert_image(encoded, slug, field, ffmpeg):
     )
     if not headers or len(source) > MAX_IMAGE:
         raise ValueError("Upload a PNG, JPEG, WebP or GIF under 12 MB.")
-    limit = 480 if field == "avatar" else 1600
+    limit = {"avatar": 480, "skill": 128}.get(field, 1600)
     try:
         result = subprocess.run(
             [
@@ -107,8 +109,11 @@ def convert_image(encoded, slug, field, ffmpeg):
     if result.returncode or not result.stdout.startswith(b"RIFF"):
         raise ValueError("An image could not be converted. Try a smaller PNG or JPEG.")
     suffix = hashlib.sha256(result.stdout).hexdigest()[:16]
-    folder = "avatars" if field == "avatar" else "media"
-    path = f"assets/{folder}/{slug}-{field}-{suffix}.webp"
+    if field == "skill":
+        path = f"assets/skills/icon-{suffix}.webp"
+    else:
+        folder = "avatars" if field == "avatar" else "media"
+        path = f"assets/{folder}/{slug}-{field}-{suffix}.webp"
     return path, result.stdout
 
 
@@ -145,7 +150,9 @@ def save_entry(payload, ffmpeg):
             date = entry["sortDate"]
             if type(date) is not int or not 100000 <= date <= 999912 or date % 100 > 12:
                 raise ValueError("Sort date must be YYYY or YYYY-MM in the editor.")
-        for field in ("badge", "linkLabel", "avatarIcon", "avatarBackground"):
+        if "status" in entry and entry["status"] not in STATUSES:
+            raise ValueError("Choose an available project status.")
+        for field in ("note", "linkLabel", "avatarIcon", "avatarBackground"):
             if field in entry and not isinstance(entry[field], str):
                 raise ValueError(f"Invalid {field}.")
         tags = entry.get("tags")
@@ -213,6 +220,92 @@ def save_entry(payload, ffmpeg):
         return {"entry": entry, "revision": hashlib.sha256(data).hexdigest()}
 
 
+def skills_snapshot():
+    content = (ROOT / "assets/skills.json").read_bytes()
+    return json.loads(content), hashlib.sha256(content).hexdigest()
+
+
+def skill_icons():
+    return sorted(
+        file.name for file in (ROOT / "assets/skills").iterdir()
+        if file.is_file() and SKILL_ICON.fullmatch(file.name)
+    )
+
+
+def skill_text(value, field, required=False):
+    if not isinstance(value, str) or (required and not value.strip()):
+        raise ValueError(f"Enter a {field}.")
+    return value.strip()
+
+
+def save_skills(payload, ffmpeg):
+    if not isinstance(payload, dict) or not isinstance(payload.get("groups"), list):
+        raise ValueError("Missing skill groups.")
+    with SAVE_LOCK:
+        _, revision = skills_snapshot()
+        if payload.get("revision") != revision:
+            raise FileExistsError("Skills changed on disk. Reload the editor before saving.")
+        catalog, _ = read_catalog()
+        slugs = {project["slug"] for project in catalog}
+        existing_icons = set(skill_icons())
+        pending = {}
+
+        def record_icon(record):
+            if "imageUpload" in record:
+                path, data = convert_image(record["imageUpload"], "", "skill", ffmpeg)
+                pending[path] = data
+                return Path(path).name
+            name = skill_text(record.get("image", ""), "valid skill icon")
+            if name and name not in existing_icons:
+                raise ValueError("Choose an existing icon or upload a new one.")
+            return name
+
+        groups = []
+        group_names = set()
+        for group in payload["groups"]:
+            if not isinstance(group, dict) or not isinstance(group.get("skills"), list):
+                raise ValueError("Invalid skill group.")
+            title = skill_text(group.get("title"), "group name", required=True)
+            if title.casefold() in group_names:
+                raise ValueError("Use a unique name for each skill group.")
+            group_names.add(title.casefold())
+            skills = []
+            for skill in group["skills"]:
+                if not isinstance(skill, dict):
+                    raise ValueError("Invalid skill.")
+                label = skill_text(skill.get("label"), "skill name", required=True)
+                detail = skill_text(skill.get("detail", ""), "skill description")
+                projects = skill.get("projects", [])
+                if not isinstance(projects, list) or any(
+                    not isinstance(slug, str) or slug not in slugs for slug in projects
+                ):
+                    raise ValueError("Choose linked projects from the portfolio.")
+                tools = skill.get("alsoExperiencedWith", [])
+                if not isinstance(tools, list) or any(not isinstance(tool, dict) for tool in tools):
+                    raise ValueError("Invalid related tool.")
+                skills.append({
+                    "label": label, "image": record_icon(skill), "detail": detail,
+                    "projects": list(dict.fromkeys(projects)),
+                    "alsoExperiencedWith": [
+                        {"label": skill_text(tool.get("label"), "related tool name", required=True),
+                         "image": record_icon(tool)}
+                        for tool in tools
+                    ],
+                })
+            groups.append({"title": title, "skills": skills})
+
+        _, current_revision = skills_snapshot()
+        if current_revision != revision:
+            raise FileExistsError("Skills changed on disk. Reload the editor before saving.")
+        for path, data in pending.items():
+            location = ROOT / path
+            if not location.exists():
+                atomic_write(location, data)
+        data = (json.dumps(groups, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        atomic_write(ROOT / "assets/skills.json", data)
+        return {"groups": groups, "revision": hashlib.sha256(data).hexdigest(), "icons": skill_icons()}
+
+
 class EditorHandler(BaseHTTPRequestHandler):
     def send_bytes(self, content, content_type, status=200):
         self.send_response(status)
@@ -243,7 +336,21 @@ class EditorHandler(BaseHTTPRequestHandler):
                 "maxSaveBytes": MAX_REQUEST, "maxImageBytes": MAX_IMAGE,
             })
             return
-        static = {"/": "index.html", "/editor.css": "editor.css", "/editor.js": "editor.js"}
+        if path == "/api/skills":
+            groups, revision = skills_snapshot()
+            catalog, _ = read_catalog()
+            self.send_json({
+                "groups": groups, "revision": revision, "icons": skill_icons(),
+                "projects": [{"slug": item["slug"], "title": item["title"]} for item in catalog],
+                "token": self.server.token, "canImportImages": bool(self.server.ffmpeg),
+                "maxSaveBytes": MAX_REQUEST, "maxImageBytes": MAX_IMAGE,
+            })
+            return
+        static = {
+            "/": "index.html", "/skills": "skills.html", "/editor.css": "editor.css",
+            "/editor.js": "editor.js", "/editor_common.js": "editor_common.js",
+            "/skills.js": "skills.js",
+        }
         if path in static:
             file = EDITOR / static[path]
         elif path == "/favicon.ico":
@@ -261,7 +368,8 @@ class EditorHandler(BaseHTTPRequestHandler):
         self.send_bytes(file.read_bytes(), mimetypes.guess_type(file)[0] or "application/octet-stream")
 
     def do_POST(self):
-        if self.path != "/api/save":
+        save = {"/api/save": save_entry, "/api/skills": save_skills}.get(self.path)
+        if save is None:
             self.send_error(404)
             return
         if (
@@ -294,7 +402,7 @@ class EditorHandler(BaseHTTPRequestHandler):
             return
         try:
             payload = json.loads(self.rfile.read(length))
-            saved = save_entry(payload, self.server.ffmpeg)
+            saved = save(payload, self.server.ffmpeg)
             self.send_json(saved)
         except FileExistsError as error:
             self.send_json({"error": str(error)}, 409)

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skills · Portfolio editor</title>
+  <link rel="stylesheet" href="/editor.css">
+  <script src="/editor_common.js" defer></script>
+  <script src="/skills.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div><h1>Portfolio editor</h1><p>Local workspace</p></div>
+    <nav class="editor-nav" aria-label="Editor sections">
+      <a href="/">Projects</a>
+      <a href="/skills" aria-current="page">Skills</a>
+    </nav>
+  </header>
+  <div class="workspace">
+    <aside class="catalog">
+      <div class="section-heading">
+        <h2 class="small-title">Skill groups</h2>
+        <button id="new-group" type="button" disabled>+ Group</button>
+      </div>
+      <nav id="groups" aria-label="Skill groups"></nav>
+    </aside>
+    <main>
+      <div class="form-header">
+        <h2>Skills</h2>
+        <button id="save-skills" type="submit" form="skills-form" class="primary" disabled>Save skills</button>
+        <div id="message" role="status" aria-live="polite">Loading skills…</div>
+      </div>
+      <form id="skills-form" hidden></form>
+    </main>
+  </div>
+</body>
+</html>

@@ -221,13 +221,15 @@ class _SkillIcon extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-    'assets/skills/$image.png',
-    width: size,
-    height: size,
-    fit: BoxFit.contain,
-    excludeFromSemantics: true,
-  );
+  Widget build(BuildContext context) => image.isEmpty
+      ? Icon(Icons.extension_outlined, size: size, color: plum)
+      : Image.asset(
+          'assets/skills/$image',
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+          excludeFromSemantics: true,
+        );
 }
 
 class _SkillDetails extends StatelessWidget {
@@ -324,7 +326,7 @@ class _SkillDetails extends StatelessWidget {
             runSpacing: 4,
             children: [
               for (final item in newestFirst(
-                skill.projects.map((slug) => itemsBySlug[slug]!),
+                skill.projects.map((slug) => itemsBySlug[slug]).nonNulls,
               ))
                 TextButton.icon(
                   onPressed: () => context.push(item.path, extra: 'Skills'),
