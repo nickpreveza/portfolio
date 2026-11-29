@@ -28,3 +28,5 @@ Deploy: push to `main`, then Settings > Pages > Source > "GitHub Actions".
 Site: https://nickpreveza.github.io/portfolio/
 
 Also edit `web/index.html`: set the <title> and meta description.
+
+The Godot Engine icon is by Andrea Calabró and is used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Godot Engine press kit](https://godotengine.org/press/).

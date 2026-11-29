@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../theme.dart';
 
 class LinkText extends StatelessWidget {
@@ -8,9 +9,15 @@ class LinkText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
-        onTap: () => launchUrl(Uri.parse(url)),
-        child: Text(label,
-            style: const TextStyle(
-                color: violet, fontWeight: FontWeight.w700, decoration: TextDecoration.underline)),
-      );
+    borderRadius: controlRadius,
+    onTap: () => launchUrl(Uri.base.resolve(url)),
+    child: Text(
+      label,
+      style: const TextStyle(
+        color: violet,
+        fontWeight: FontWeight.w700,
+        decoration: TextDecoration.underline,
+      ),
+    ),
+  );
 }
