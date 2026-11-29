@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../data/items.dart';
 import '../data/project_media.dart';
 import '../models/item.dart';
 import '../theme.dart';

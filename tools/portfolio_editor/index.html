@@ -1,0 +1,80 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfolio editor</title>
+  <link rel="stylesheet" href="/editor.css">
+  <script src="/editor.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div><h1>Portfolio editor</h1><p>Local workspace</p></div>
+    <button id="new" class="primary" disabled>+ New project</button>
+  </header>
+  <div class="workspace">
+    <aside class="catalog">
+      <label for="filter">Find a project</label>
+      <input id="filter" type="search" placeholder="Filter by title or tag" autocomplete="off">
+      <nav id="projects" aria-label="Projects"></nav>
+    </aside>
+    <main>
+      <div id="message" role="status" aria-live="polite">Loading catalog…</div>
+      <form id="form" hidden>
+        <div class="form-header">
+          <div><h2 id="form-title"></h2><p id="route"></p></div>
+          <button id="save" type="submit" class="primary">Save project</button>
+        </div>
+        <div class="columns">
+          <div class="fields">
+            <section class="panel">
+              <h3>Project details</h3>
+              <div class="field-grid">
+                <label>Title<input name="title" required></label>
+                <label>URL slug<input name="slug" required maxlength="72" pattern="[a-z0-9]+(-[a-z0-9]+)*"></label>
+                <label>Category<select name="category"></select></label>
+                <label>Role<input name="role"></label>
+                <label>Display date<input name="year" placeholder="e.g. Nov 2026"></label>
+                <label>Sort date<input name="sortDate" placeholder="YYYY or YYYY-MM" pattern="[0-9]{4}(-[0-9]{2})?"></label>
+                <label>Badge<input name="badge" placeholder="e.g. In development"></label>
+                <label>Tags<input name="tags" placeholder="Separate tags with commas"></label>
+              </div>
+              <label>Summary<textarea name="summary" rows="3"></textarea></label>
+            </section>
+            <section class="panel">
+              <h3>Images</h3>
+              <div id="images" class="field-grid"></div>
+              <p id="image-help">PNG, JPEG, WebP or GIF up to 12 MB each. Saved images are converted to WebP.</p>
+              <div class="section-heading"><h4>Gallery</h4><button type="button" data-add="gallery">+ Add image</button></div>
+              <div id="gallery" class="rows"></div>
+            </section>
+            <section class="panel">
+              <h3>Links</h3>
+              <div class="field-grid">
+                <label>Main link<input name="link" placeholder="https://… or relative file path"></label>
+                <label>Main link label<input name="linkLabel"></label>
+              </div>
+              <label>Canva embed URL<input name="presentationUrl" placeholder="https://www.canva.com/…"></label>
+              <div class="section-heading"><h4>Supporting links</h4><button type="button" data-add="supportingLinks">+ Add link</button></div>
+              <div id="supportingLinks" class="rows"></div>
+            </section>
+            <section class="panel">
+              <div class="section-heading"><h3>Project page sections</h3><button type="button" data-add="sections">+ Add section</button></div>
+              <div id="sections" class="rows"></div>
+            </section>
+          </div>
+          <aside class="preview panel" aria-label="Draft preview">
+            <div class="section-heading"><h3>Draft preview</h3>
+              <div class="preview-controls" aria-label="Preview layout">
+                <button type="button" data-view="card" aria-pressed="true">Card</button>
+                <button type="button" data-view="page" aria-pressed="false">Page</button>
+              </div>
+            </div>
+            <div id="preview"></div>
+          </aside>
+        </div>
+      </form>
+    </main>
+  </div>
+</body>
+</html>

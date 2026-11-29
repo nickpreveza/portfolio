@@ -2,11 +2,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'data/items.dart';
 import 'data/profile.dart';
 import 'router.dart';
 import 'theme.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await loadProjects();
   // Pushed project pages keep a shareable URL on the web.
   GoRouter.optionURLReflectsImperativeAPIs = true;
   runApp(const PortfolioApp());
