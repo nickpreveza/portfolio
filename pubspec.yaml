@@ -1,5 +1,5 @@
 name: portfolio
-description: "A new Flutter project."
+description: "Portfolio of Nick A. Spyrakos, technical game designer and Unity programmer."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -38,7 +38,7 @@ dependencies:
   google_fonts: ^9.0.0
   url_launcher: ^6.3.3
 
-  material_ui: any
+  material_ui: ^1.11.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -62,6 +62,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/logo.png
+    - assets/museum-exe.jpg
+    - assets/project-4x.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:
