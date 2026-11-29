@@ -240,6 +240,7 @@ class EditorHandler(BaseHTTPRequestHandler):
             self.send_json({
                 "entries": catalog, "revision": revision,
                 "token": self.server.token, "canImportImages": bool(self.server.ffmpeg),
+                "maxSaveBytes": MAX_REQUEST, "maxImageBytes": MAX_IMAGE,
             })
             return
         static = {"/": "index.html", "/editor.css": "editor.css", "/editor.js": "editor.js"}
@@ -272,11 +273,27 @@ class EditorHandler(BaseHTTPRequestHandler):
             self.send_json({"error": "Open the editor from its local browser tab."}, 403)
             return
         length = self.headers.get("Content-Length", "")
-        if not length.isdecimal() or not 0 < int(length) <= MAX_REQUEST:
+        if not length.isdecimal() or int(length) <= 0:
+            self.send_json({"error": "Missing save request body."}, 400)
+            return
+        length = int(length)
+        if length > MAX_REQUEST:
             self.send_json({"error": "This draft exceeds the upload limit. Save fewer images at once."}, 413)
+            # Closing a socket with unread upload bytes can reset the connection
+            # before the browser receives the error response.
+            remaining = min(length, MAX_REQUEST * 2)
+            self.connection.settimeout(2)
+            try:
+                while remaining:
+                    chunk = self.rfile.read1(min(remaining, 64 * 1024))
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
+            except OSError:
+                pass
             return
         try:
-            payload = json.loads(self.rfile.read(int(length)))
+            payload = json.loads(self.rfile.read(length))
             saved = save_entry(payload, self.server.ffmpeg)
             self.send_json(saved)
         except FileExistsError as error:

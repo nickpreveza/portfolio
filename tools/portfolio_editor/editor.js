@@ -5,11 +5,16 @@ const byId = (id) => document.getElementById(id);
 const form = byId('form');
 const fields = form.elements;
 const textFields = ['title', 'slug', 'category', 'role', 'year', 'badge', 'summary', 'link', 'linkLabel', 'presentationUrl'];
+const megabyte = 1024 * 1024;
+const maxSourceBytes = 40 * megabyte;
+const saveSizeMessage = 'These images are too large to save together. Save the project with fewer images, then add the rest in another save.';
 const uploads = new Map();
 let entries = [];
 let revision;
 let token;
 let canImportImages;
+let maxSaveBytes = 48 * megabyte;
+let maxImageBytes = 12 * megabyte;
 let original = null;
 let mode = 'card';
 let dirty = false;
@@ -95,9 +100,9 @@ function imageSlot(label, current = '') {
   picker.addEventListener('change', () => {
     const file = picker.files?.[0];
     if (!file) return;
-    if (file.size > 12 * 1024 * 1024) {
+    if (file.size > maxSourceBytes) {
       picker.value = '';
-      message('Choose an image under 12 MB.', true);
+      message('Choose a source image no larger than 40 MB.', true);
       return;
     }
     assignUpload(slot, file);
@@ -301,6 +306,39 @@ function encode(file) {
   });
 }
 
+async function optimizeImage(file, limit) {
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error(`Could not open “${file.name}”. Choose a PNG, JPEG, WebP or GIF.`);
+  }
+
+  try {
+    if (bitmap.width * bitmap.height > 40_000_000) {
+      throw new Error(`“${file.name}” exceeds 40 megapixels. Resize it before adding it to the draft.`);
+    }
+    const scale = Math.min(1, limit / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.type === 'image/webp' && file.size <= 256 * 1024) return file;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    try {
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const webp = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.85));
+      if (webp?.type !== 'image/webp') {
+        throw new Error('This browser could not create a WebP image. Try Chrome or Edge.');
+      }
+      return scale === 1 && file.type === 'image/webp' && file.size < webp.size ? file : webp;
+    } finally {
+      canvas.width = canvas.height = 0;
+    }
+  } finally {
+    bitmap.close();
+  }
+}
+
 async function save(event) {
   event.preventDefault();
   if (saving) return;
@@ -308,13 +346,24 @@ async function save(event) {
   byId('save').disabled = true;
   byId('new').disabled = true;
   form.inert = true;
-  message('Saving project…');
+  message(uploads.size ? 'Optimizing images…' : 'Saving project…');
   try {
     const entry = draft(true);
+    let encodedImageBytes = 0;
+    async function encodeUpload(upload, limit) {
+      upload.optimized ??= await optimizeImage(upload.file, limit);
+      if (upload.optimized.size > maxImageBytes) {
+        throw new Error(`“${upload.file.name}” is still too large after compression.`);
+      }
+      encodedImageBytes += 4 * Math.ceil(upload.optimized.size / 3);
+      if (encodedImageBytes >= maxSaveBytes) throw new Error(saveSizeMessage);
+      return encode(upload.optimized);
+    }
+
     const assets = {};
     for (const field of ['avatar', 'cover']) {
       const upload = uploads.get(byId(field));
-      if (upload) assets[field] = await encode(upload.file);
+      if (upload) assets[field] = await encodeUpload(upload, field === 'avatar' ? 480 : 1600);
     }
     entry.gallery = [];
     for (const row of byId('gallery').children) {
@@ -322,14 +371,24 @@ async function save(event) {
       const upload = uploads.get(slot);
       if (!upload && !slot.dataset.path) throw new Error('Choose an image for every gallery entry or remove the empty row.');
       const caption = row.querySelector('label:nth-child(2) input').value;
-      entry.gallery.push(upload ? {caption, upload: await encode(upload.file)}
+      entry.gallery.push(upload ? {caption, upload: await encodeUpload(upload, 1600)}
         : {caption, file: row.dataset.file, ...(row.dataset.video === 'true' ? {hasVideo: true} : {})});
     }
-    const response = await fetch('/api/save', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json', 'X-Editor-Token': token},
-      body: JSON.stringify({entry, uploads: assets, originalSlug: original?.slug ?? null, revision}),
-    });
+    const requestBody = JSON.stringify({entry, uploads: assets, originalSlug: original?.slug ?? null, revision});
+    if (new Blob([requestBody]).size > maxSaveBytes) throw new Error(saveSizeMessage);
+    message('Saving project…');
+
+    let response;
+    try {
+      response = await fetch('/api/save', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-Editor-Token': token},
+        body: requestBody,
+      });
+    } catch {
+      throw new Error('The browser lost contact with the local editor before it could confirm the save. Your draft is still open. Check that the editor terminal is running, then try again.');
+    }
+    if (response.status === 413) throw new Error(saveSizeMessage);
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'The project could not be saved.');
     revision = result.revision;
@@ -392,6 +451,8 @@ async function start() {
     if (!response.ok) throw new Error('The catalog could not be loaded.');
     const data = await response.json();
     ({entries, revision, token, canImportImages} = data);
+    maxSaveBytes = data.maxSaveBytes ?? maxSaveBytes;
+    maxImageBytes = data.maxImageBytes ?? maxImageBytes;
     if (!canImportImages) byId('image-help').textContent = 'Install FFmpeg to import images. Text and existing media can still be edited.';
     byId('new').disabled = false;
     form.querySelector('.form-header').append(byId('message'));
