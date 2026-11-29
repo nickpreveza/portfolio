@@ -13,10 +13,10 @@ const grid = Color(0xFF38192B);
 // ---------- YOUR CONTENT: edit this section ----------
 const name = 'Nick A. Spyrakos';
 const tagline = 'Technical game designer. I design the systems, build the tools and prototype them in Unity.';
-const email = 'you@example.com'; // TODO: your real email
+const email = 'nickpreveza@gmail.com'; // TODO: your real email
 const links = {
-  'itch.io': 'https://itch.io/', // TODO: your itch.io page
-  'LinkedIn': 'https://linkedin.com/', // TODO: your LinkedIn
+  'itch.io': 'https://nickpreveza.itch.io/', // TODO: your itch.io page
+  'LinkedIn': 'https://linkedin.com/nickpreveza', // TODO: your LinkedIn
   'GitHub': 'https://github.com/nickpreveza',
 };
 const aboutText =
